@@ -20,5 +20,5 @@ from . import views
 
 urlpatterns = [
     path('admin/', admin.site.urls),
-    path('weather/', views.weather_api, name='weather_dashboard'),
+    path('weather/', views.home, name='weather_dashboard'),
 ]

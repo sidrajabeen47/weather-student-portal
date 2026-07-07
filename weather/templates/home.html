@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+{% comment %} <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
@@ -78,6 +78,124 @@
 
             </div>
         {% endif %}
+    </div>
+
+</body>
+</html> {% endcomment %}
+
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Portal & Weather Dashboard</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-900 text-white min-h-screen p-6 font-sans">
+
+    <div class="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-8">
+        
+        <div class="lg:col-span-7 space-y-6">
+            <div class="bg-slate-800 p-6 rounded-2xl border border-slate-700 shadow-xl">
+                <h1 class="text-2xl font-bold mb-4 text-indigo-400">Student Registration</h1>
+                <form method="POST" class="grid grid-cols-2 gap-4">
+                    {% csrf_token %}
+                    <input type="text" name="name" placeholder="Name" class="w-full p-2.5 rounded bg-slate-900 border border-slate-700 text-white" required />
+                    <input type="number" name="age" placeholder="Age" class="w-full p-2.5 rounded bg-slate-900 border border-slate-700 text-white" required />
+                    <input type="email" name="email" placeholder="Email" class="w-full p-2.5 rounded bg-slate-900 border border-slate-700 text-white col-span-2" required />
+                    <input type="text" name="course" placeholder="Course" class="w-full p-2.5 rounded bg-slate-900 border border-slate-700 text-white" required />
+                    <input type="text" name="city" placeholder="City" class="w-full p-2.5 rounded bg-slate-900 border border-slate-700 text-white" required />
+                    <input type="number" step="0.01" name="fees" placeholder="Fees" class="w-full p-2.5 rounded bg-slate-900 border border-slate-700 text-white col-span-2" required />
+                    <button class="bg-indigo-600 hover:bg-indigo-500 text-white font-bold py-2.5 px-4 rounded col-span-2 transition">Register Student</button>
+                </form>
+            </div>
+
+            <div class="bg-slate-800 p-6 rounded-2xl border border-slate-700 shadow-xl overflow-x-auto">
+                <h2 class="text-xl font-bold mb-3 text-indigo-400">Registered Students</h2>
+                <table class="w-full text-left border-collapse">
+                    <thead>
+                        <tr class="border-b border-slate-700 text-slate-400 text-sm">
+                            <th class="py-2">Name</th>
+                            <th class="py-2">Course</th>
+                            <th class="py-2">City</th>
+                            <th class="py-2">Fees</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for student in students %}
+                        <tr class="border-b border-slate-800 text-sm">
+                            <td class="py-2.5">{{ student.name }}</td>
+                            <td class="py-2.5">{{ student.course }}</td>
+                            <td class="py-2.5">{{ student.city }}</td>
+                            <td class="py-2.5">${{ student.fees }}</td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="4" class="py-4 text-center text-slate-500 italic">No Students Registered Yet.</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="lg:col-span-5 space-y-6">
+            <div class="bg-slate-800 p-6 rounded-2xl border border-slate-700 shadow-xl">
+                <h2 class="text-xl font-bold mb-3 text-emerald-400">Live Weather Lookup</h2>
+                <form method="GET" action="" class="flex gap-2">
+                    <input type="text" name="weather_city" placeholder="Enter city name..." class="w-full p-2.5 rounded bg-slate-900 border border-slate-700 text-white text-sm" required>
+                    <button type="submit" class="bg-emerald-600 hover:bg-emerald-500 text-white px-4 py-2.5 rounded text-sm font-semibold transition">Search</button>
+                </form>
+            </div>
+
+            {% if error %}
+                <div class="bg-red-500/10 text-red-400 p-4 rounded-xl border border-red-500/20 text-sm text-center">⚠️ {{ error }}</div>
+            {% elif weather %}
+                <div class="bg-slate-800 p-6 rounded-2xl border border-slate-700 shadow-xl text-center">
+                    <h3 class="text-2xl font-bold">{{ weather.location.name }}</h3>
+                    <p class="text-slate-400 text-xs">{{ weather.location.region }}, {{ weather.location.country }}</p>
+                    
+                    <div class="flex flex-col items-center my-4 bg-slate-900/40 p-4 rounded-xl border border-slate-700/50">
+                        <img src="https:{{ weather.current.condition.icon }}" alt="icon" class="w-16 h-16">
+                        <span class="text-4xl font-black mt-1">{{ weather.current.temp_c }}°C</span>
+                        <span class="text-xs text-emerald-400 font-semibold mt-1">{{ weather.current.condition.text }}</span>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-2 text-xs">
+                        <div class="bg-slate-900/50 p-2.5 rounded border border-slate-700/30">
+                            <p class="text-slate-400 font-medium">Humidity</p>
+                            <p class="text-sm font-bold text-slate-200">{{ weather.current.humidity }}%</p>
+                        </div>
+                        <div class="bg-slate-900/50 p-2.5 rounded border border-slate-700/30">
+                            <p class="text-slate-400 font-medium">Wind Speed</p>
+                            <p class="text-sm font-bold text-slate-200">{{ weather.current.wind_kph }} kph</p>
+                        </div>
+                    </div>
+                </div>
+            {% endif %}
+
+            <div class="bg-slate-800 p-6 rounded-2xl border border-slate-700 shadow-xl">
+                <h3 class="text-md font-bold mb-3 text-indigo-400 flex items-center gap-1">📝 Recent API Saves (MySQL Database Table)</h3>
+                <div class="space-y-2 max-h-60 overflow-y-auto pr-1">
+                    {% for log in weather_history %}
+                        <div class="p-2.5 bg-slate-900 rounded-lg border border-slate-700/60 text-xs flex justify-between items-center">
+                            <div>
+                                <p class="font-bold text-slate-200">{{ log.city_name }}</p>
+                                <p class="text-[10px] text-slate-500">{{ log.searched_at|date:"H:i - M d" }}</p>
+                            </div>
+                            <div class="text-right">
+                                <span class="font-extrabold text-indigo-300">{{ log.temperature_c }}°C</span>
+                                <p class="text-[10px] text-slate-400">{{ log.condition_text }}</p>
+                            </div>
+                        </div>
+                    {% empty %}
+                        <p class="text-slate-500 text-xs italic text-center py-2">No API entries saved to database logs yet.</p>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+
     </div>
 
 </body>
